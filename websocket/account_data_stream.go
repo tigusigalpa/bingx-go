@@ -15,7 +15,18 @@ type AccountDataStream struct {
 
 // NewAccountDataStream creates a new client or service instance.
 func NewAccountDataStream(listenKey string) *AccountDataStream {
-	endpoint := fmt.Sprintf("%s?listenKey=%s", AccountDataStreamBaseURL, url.QueryEscape(listenKey))
+	return NewAccountDataStreamWithURL(AccountDataStreamBaseURL, listenKey)
+}
+
+// NewAccountDataStreamWithURL selects a live/demo endpoint and escapes listenKey.
+func NewAccountDataStreamWithURL(baseURL, listenKey string) *AccountDataStream {
+	endpoint := fmt.Sprintf("%s?listenKey=%s", baseURL, url.QueryEscape(listenKey))
+	if parsed, err := url.Parse(baseURL); err == nil {
+		query := parsed.Query()
+		query.Set("listenKey", listenKey)
+		parsed.RawQuery = query.Encode()
+		endpoint = parsed.String()
+	}
 	return &AccountDataStream{
 		Client: NewClient(endpoint),
 	}
@@ -33,6 +44,8 @@ func (a *AccountDataStream) OnAccountUpdate(callback AccountUpdateCallback) {
 				callback("account", data)
 			case "ORDER_TRADE_UPDATE":
 				callback("order", data)
+			case "TRADE_UPDATE":
+				callback("trade", data)
 			default:
 				callback("unknown", data)
 			}
@@ -79,6 +92,18 @@ type OrderUpdateCallback func(order interface{})
 func (a *AccountDataStream) OnOrderUpdate(callback OrderUpdateCallback) {
 	a.OnMessage(func(data map[string]interface{}) {
 		if eventType, ok := data["e"].(string); ok && eventType == "ORDER_TRADE_UPDATE" {
+			if order, ok := data["o"]; ok {
+				callback(order)
+			}
+		}
+	})
+}
+
+// OnTradeUpdate receives per-fill TRADE_UPDATE payloads. FILLED here describes
+// the fill, not parent-order completion; do not merge with cumulative order data.
+func (a *AccountDataStream) OnTradeUpdate(callback OrderUpdateCallback) {
+	a.OnMessage(func(data map[string]interface{}) {
+		if data["e"] == "TRADE_UPDATE" {
 			if order, ok := data["o"]; ok {
 				callback(order)
 			}

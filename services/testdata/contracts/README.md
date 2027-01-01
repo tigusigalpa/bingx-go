@@ -5,3 +5,5 @@
 Files ending in `.synthetic.json` are invented loopback payloads for SDK boundary tests. Their contents do not establish exchange payload shape, chronology, settlement, quantity units, or candle closure. Tests elsewhere that generate responses in memory are synthetic as well.
 
 No live captures are included. There are no credentials or production market calls in these tests.
+
+`q4-2026.documentation.json` records the 2027-01-01 review of Q4 changelog/current contracts and source digests. `q4-2026.synthetic.json` contains invented source-shaped report/card payloads, including deliberately large numeric IDs for precision tests. It is not a documentation response example or a live capture. In-memory Q4 HTTP/WS frames in tests are synthetic too.

@@ -343,7 +343,8 @@ func (s *MarketService) GetBasis(symbol, contractType string, limit int, startTi
 	return s.client.Request("GET", "/openApi/swap/v2/market/basis", params)
 }
 
-// GetOpenInterest performs the GetOpenInterest operation.
+// GetOpenInterest returns USDT/USDC quote-currency notional, not base quantity.
+// Do not multiply by price or contract face value again (Coin-M differs).
 func (s *MarketService) GetOpenInterest(symbol string) (map[string]interface{}, error) {
 	return s.client.Request("GET", "/openApi/swap/v2/quote/openInterest", map[string]interface{}{
 		"symbol": symbol,
@@ -355,7 +356,9 @@ func (s *MarketService) GetOpenInterestRaw(ctx context.Context, symbol string) (
 	return s.client.RequestRaw(ctx, "GET", "/openApi/swap/v2/quote/openInterest", map[string]interface{}{"symbol": symbol})
 }
 
-// GetOpenInterestHistory performs the GetOpenInterestHistory operation.
+// GetOpenInterestHistory retains its legacy route and parameters.
+// Deprecated: use GetOpenInterestHistoryChart for the documented v1 chart API.
+// The v1 interval contract has no limit/startTime/endTime equivalents.
 func (s *MarketService) GetOpenInterestHistory(symbol, period string, limit int, startTime, endTime *int64) (map[string]interface{}, error) {
 	params := map[string]interface{}{
 		"symbol": symbol,

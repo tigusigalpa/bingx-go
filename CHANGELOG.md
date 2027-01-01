@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- Q4 2026 chart/statistics APIs, public trading schedules, Activity/Agent/Signal services and root accessors; raw report/card access for exact numeric IDs.
+- Backward-compatible currency and candle timezone helpers, page-based fill history and polymorphic open OCO queries; current bare-root API permission/restriction queries with fail-closed validation.
+- Dated 87-entry API audit, source digests and explicitly synthetic contract fixtures.
+
+### Fixed
+
+- Verified public GET routes no longer send SDK credentials/signatures or unnecessary generated timestamps; signed charts and unknown routes remain signed. GET/DELETE values are wire-escaped without changing raw HMAC canonical input. New Signal POST follows documented query placement.
+- Demo client WebSocket factories select the dedicated VST host; custom stream queries retain escaped listenKey. Added separate per-fill TRADE_UPDATE callback without conflating parent order completion.
+- Accepted supported SEPARATE_ISOLATED, normalized legacy spot account-type spelling on the wire, and emitted canonical Spot custom-ID parameter names without changing ID values or response aliases.
+- Classified 100410/109429 throttling and current authentication codes, preserving codes and validated rate-limit headers without automatic write retries.
+- Isolated old Account/Trade/Contract validation tests from external api.test.com requests and resolved current linter findings in existing tests.
+
+### Documentation
+
+- Updated README, SDK reference, WebSocket recovery/precision guidance and HTTP receipt metadata. Removed unsafe generic retry/position-close examples and documented historical source admission limits.
+- Synchronized local project context, continuity skill and architecture decision for the verified route/auth policy; no module dependency upgrade.
+
 ## [2.6.1] - 2026-10-07
 
 ### Fixed

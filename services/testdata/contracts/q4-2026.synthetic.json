@@ -1,0 +1,5 @@
+{
+  "agent": {"code":0,"timestamp":1790000000000,"data":{"currentAgentUid":9007199254740993,"total":1,"list":[{"uid":9223372036854775807,"tradingVolume":"0.1234567890123456789","expectedTradingFees":"0.00000001","offsetTradingFees":"0","collectedTradingFees":"0.00000001","commission":"0.000000001","partnerCommissionRate":"0.1"}]}},
+  "activity": {"code":0,"timestamp":1790000000000,"data":{"total":1,"activityCenterInfoVos":[{"activityId":9007199254740993,"activityUrl":"https://example.invalid/activity","title":"Synthetic card","tags":[{"name":"Test"}],"beginTime":"2026-10-01T00:00:00+08:00","endTime":"2026-12-31T23:59:59+08:00","activityCenterPcImg":null,"activityCenterAppImg":null}]}},
+  "public_activity": {"code":0,"timestamp":1790000000000,"data":{"total":1,"activityCenterInfoVos":[{"activityId":9007199254740993,"activityUrl":"https://example.invalid/activity","title":"Synthetic public card","tags":[],"beginTime":"2026-10-01T00:00:00+08:00","endTime":"2026-12-31T23:59:59+08:00","activityCenterPcImg":null,"activityCenterAppImg":null}]}}
+}

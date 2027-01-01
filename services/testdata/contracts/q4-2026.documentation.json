@@ -1,0 +1,33 @@
+{
+  "classification": "documentation",
+  "reviewed_at": "2027-01-01",
+  "period": ["2026-10-01", "2026-12-31"],
+  "latest_observed_changelog_entry": "2026-12-30",
+  "changelog_entry_count": 87,
+  "sdk_baseline": "351100af4032a20d142eb900b4782316f4937f23",
+  "sources": [
+    {"url":"https://developers.bingx.com/api-docs/?id=changelog&view=docs"},
+    {"url":"https://developers.bingx.com/assets/index-CSWLGaTJ.js","sha256":"43744775cb2f379629c111e2bbe0d5191e4923ccff37482086bf1147fb957d82"},
+    {"url":"https://developers.bingx.com/openapi.json","sha256":"34412874cf6df4401d3d3c3da7a6ec39c3704b0ccdbb19337d0ebe0807cf5ee1"}
+  ],
+  "new_signed_get_routes": [
+    "/openApi/swap/v1/quote/chartSymbols",
+    "/openApi/swap/v1/liquidation/heatmap",
+    "/openApi/swap/v1/liquidation/levels",
+    "/openApi/swap/v1/openInterest/history",
+    "/openApi/swap/v1/liquidation/statistics",
+    "/openApi/swap/v1/longShortRatio/history",
+    "/openApi/activity/v1/getActivityList",
+    "/openApi/agent/v1/reward/channelCommissionList"
+  ],
+  "new_public_get_routes": ["/openApi/swap/v1/quote/tradingSchedule", "/openApi/activity/v1/getPublicActivityList"],
+  "unsigned_timestamp_required": ["/openApi/swap/v1/tradingRules", "/openApi/swap/v1/market/historicalTrades", "/openApi/cswap/v1/market/contracts"],
+  "signal": {"route":"/openApi/social/v1/swap/signal","method":"POST","parameter_location":"query","signed":true,"entry_selector":"signalType","protection_selector":"orderType"},
+  "activity_list_field": "data.activityCenterInfoVos",
+  "agent_numeric_ids": ["data.currentAgentUid", "data.list[].uid"],
+  "oi_units": {"swap_realtime":"quote currency notional", "coinm_realtime":"base asset", "history_openInterest":"base quantity", "history_openInterestValue":"quote notional", "extra_multiplier":false},
+  "historical_trades": {"route":"/openApi/swap/v1/market/historicalTrades","fromId_effective":false,"maximum_latest_records":1000,"documentation_conflict":"parameter description suggests pagination but endpoint body disclaims it","backfill_admission":false},
+  "funding": {"settled_history":true,"sort":"fundingTime descending","default_latest_records":100,"complete_pagination_proven":false},
+  "live_captures": [],
+  "synthetic_fixture": "q4-2026.synthetic.json"
+}

@@ -44,7 +44,7 @@ The SDK reads at most `limit+1` body bytes and closes every response body. Alloc
 
 Only a completed read produces a receipt. Accessors return `BodyBytes()` (copied exact bytes), `CompletedAt()` (local time at read completion), `StatusCode()`, `Headers()`, `Route()` and `Selectors()`. Completion time is not provider event time. The exported `Body` and `RetrievedAt` fields remain available for compatibility; changing them cannot alter accessor evidence. Do not mutate legacy fields concurrently.
 
-Headers are allowlisted to validated Date, Retry-After, Content-Type (media type only), Content-Length and Content-Encoding. Selectors are allowlisted to symbol, interval, period, limit, fromId, startTime and endTime, with restricted values. Route contains only the original SDK request path. Cookies, Location, authorization headers, API keys, signing timestamp and signature are excluded. Receipts and SDK errors omit sensitive payloads and signed URLs from ordinary `%v`, `%+v` and `%#v` diagnostics. Explicitly reading payloads or unwrapping errors is for evidence processing, not automatic logging.
+Headers are allowlisted to validated Date, Retry-After, Content-Type (media type only), Content-Length, Content-Encoding, X-RateLimit-Requests-Remain and X-RateLimit-Requests-Expire. Selectors include symbol, interval, period, limit, fromId, startTime, endTime, currency, timeZone, pageIndex and pageSize, with restricted values. Route contains only the original SDK request path. Cookies, Location, authorization headers, API keys, signing timestamp and signature are excluded. Receipts and SDK errors omit sensitive payloads and signed URLs from ordinary `%v`, `%+v` and `%#v` diagnostics. Explicitly reading payloads or unwrapping errors is for evidence processing, not automatic logging.
 
 | Condition | Raw result | Stable classification |
 | --- | --- | --- |
@@ -62,6 +62,8 @@ If a reader returns both bytes and an error at the size boundary, incomplete-rea
 The SDK adds no retry loop and makes one `http.Client.Do` call per request. Every raw market wrapper passes through the supplied context. The application owns pagination, rate limits, finite retry count, an overall deadline and cancellable backoff. Do not retry canceled operations or malformed/oversized bodies unchanged. Use safe Retry-After evidence when appropriate. Standard/custom transport retries and HTTP redirects are part of the injected client's policy; they must also be bounded. Coordinate one retry owner rather than stacking retry loops.
 
 ## Historical source admission
+
+The [Q4 2026 audit](API_AUDIT_2026_Q4.md) supersedes the older source observations below where explicitly stated: current historicalTrades body documents an ineffective fromId (latest records only); funding documents descending fundingTime/latest 100 by default. Neither establishes complete historical coverage. New chart APIs are signed, not public quotes. Verified public GET routes omit keys/signatures and unnecessary generated timestamps; unknown routes retain legacy signing.
 
 The [documentation fixture](../services/testdata/contracts/swap-market.documentation.json) pins the full official docs-v3 source revision `1e8fae7f702525e99fdf7cf96b67070b51c33644` and the shorter AI reference revision `5fb44d121b7e10ef3493bb4de21fedf7e5c98ac6`. [Fixture classifications](../services/testdata/contracts/README.md) distinguish documentation and synthetic tests. No live exchange capture is claimed.
 

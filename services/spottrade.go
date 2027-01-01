@@ -121,7 +121,7 @@ func (s *SpotTradeService) CancelOrder(symbol string, orderID, clientOrderID *st
 		params["orderId"] = *orderID
 	}
 	if clientOrderID != nil {
-		params["clientOrderID"] = *clientOrderID
+		params["clientOrderId"] = *clientOrderID
 	}
 
 	return s.client.Request("POST", "/openApi/spot/v1/trade/cancel", params)
@@ -159,7 +159,7 @@ func (s *SpotTradeService) CancelBatchOrders(symbol string, orderIDs, clientOrde
 		params["orderIds"] = strings.Join(orderIDs, ",")
 	}
 	if len(clientOrderIDs) > 0 {
-		params["clientOrderIDs"] = strings.Join(clientOrderIDs, ",")
+		params["clientOrderIds"] = strings.Join(clientOrderIDs, ",")
 	}
 
 	return s.client.Request("POST", "/openApi/spot/v1/trade/cancelOrders", params)
@@ -208,7 +208,7 @@ func (s *SpotTradeService) AmendOrder(symbol string, cancelOrderID, cancelClient
 		params["cancelOrderId"] = *cancelOrderID
 	}
 	if cancelClientOrderID != nil {
-		params["cancelClientOrderID"] = *cancelClientOrderID
+		params["cancelClientOrderId"] = *cancelClientOrderID
 	}
 
 	return s.client.Request("POST", "/openApi/spot/v1/trade/order/cancelReplace", params)
@@ -233,7 +233,7 @@ func (s *SpotTradeService) GetOrder(symbol string, orderID, clientOrderID *strin
 		params["orderId"] = *orderID
 	}
 	if clientOrderID != nil {
-		params["clientOrderID"] = *clientOrderID
+		params["clientOrderId"] = *clientOrderID
 	}
 
 	return s.client.Request("GET", "/openApi/spot/v1/trade/query", params)

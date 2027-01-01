@@ -299,6 +299,17 @@ go func() {
 
 - **Market Data**: `wss://open-api-swap.bingx.com/swap-market`
 - **Account Data**: `wss://open-api-swap.bingx.com/swap-market?listenKey={listenKey}`
+- **Demo/VST market and account**: `wss://vst-open-api-ws.bingx.com/swap-market`; root `NewDemoClient` selects it for both factories. `WithWebSocketURL` independently overrides the base URL; private streams safely add listenKey.
+
+## Q4 2026 events, precision and recovery
+
+`OnTradeUpdate` handles per-fill `TRADE_UPDATE` separately from cumulative/status `OnOrderUpdate` (`ORDER_TRADE_UPDATE`). A per-fill `o.X=FILLED` does not mean the parent order has completed. `OnAccountUpdate` uses the label `trade` for per-fill frames. Public trade `data[].t` and optional private `o.li` are string IDs; preserve them verbatim. ACCOUNT_UPDATE `pa` is base quantity for USDT-M (including FUNDING_FEE), but contracts for Coin-M; zero quantities and `iw` are meaningful and are not filtered.
+
+Legacy `OnMessage` decodes JSON numbers as float64. For exact numeric `lastUpdateId` greater than 2^53 use `OnRawMessage` and typed int64 decoding or `json.Decoder.UseNumber`; do not compare rounded map values as a sequence.
+
+The SDK has no order-book reducer or automatic recovery. Per the 2026-12-29 contract, the application must discard updates before an actual `action=all` on the active connection. Each snapshot replaces the book (up to 1024 aggregated levels per side); update quantities are replacements, with zero deleting a level. Steady-state IDs normally advance N→N+1, but startup duplicates and reconnect resets exist. There is no predecessor/range/checksum; increasing IDs alone cannot prove completeness. Swap REST depth lacks lastUpdateId and cannot seed that WS sequence. On a gap, rollback, dropped or malformed frame, reconnect/resubscribe and wait for a real snapshot; a three-frame buffer is not recovery proof.
+
+Kline open time is `data[].T`; rollover updates the previous candle, not a separate boolean close flag. Quiet markets may not send a new frame immediately: do not infer guaranteed finality solely from elapsed time. The documented intervals include `8h`; calendar `1M` is not a fixed-duration month. See the [dated audit](../docs/API_AUDIT_2026_Q4.md) for source snapshots and limitations.
 
 ## Error Handling
 

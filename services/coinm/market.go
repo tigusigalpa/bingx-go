@@ -50,7 +50,7 @@ func (s *MarketService) GetKlines(symbol, interval string, limit int, startTime,
 	return s.client.Request("GET", "/openApi/cswap/v1/market/klines", params)
 }
 
-// GetOpenInterest performs the GetOpenInterest operation.
+// GetOpenInterest returns base-asset quantity, unlike USDT-M quote notional.
 func (s *MarketService) GetOpenInterest(symbol string) (map[string]interface{}, error) {
 	return s.client.Request("GET", "/openApi/cswap/v1/market/openInterest", map[string]interface{}{
 		"symbol": symbol,
@@ -92,4 +92,11 @@ func (s *MarketService) GetRecentTrades(symbol string, limit int) (map[string]in
 		"symbol": symbol,
 		"limit":  limit,
 	})
+}
+
+// GetKlinesWithTimeZone uses recommended timeZone (0/8). Legacy raw callers may
+// still use timezone, but conflicting aliases return provider code 104414.
+func (s *MarketService) GetKlinesWithTimeZone(symbol, interval string, limit int, startTime, endTime, timeZone *int64) (map[string]interface{}, error) {
+	params := map[string]interface{}{"symbol": symbol, "interval": interval, "limit": limit, "startTime": startTime, "endTime": endTime, "timeZone": timeZone}
+	return s.client.Request("GET", "/openApi/cswap/v1/market/klines", params)
 }

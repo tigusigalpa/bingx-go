@@ -2,12 +2,10 @@ package services
 
 import (
 	"testing"
-
-	"github.com/tigusigalpa/bingx-go/v2/http"
 )
 
 func TestNewAccountService(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewAccountService(client)
 
 	if service == nil {
@@ -20,7 +18,7 @@ func TestNewAccountService(t *testing.T) {
 }
 
 func TestGetBalance(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewAccountService(client)
 
 	_, err := service.GetBalance()
@@ -30,7 +28,7 @@ func TestGetBalance(t *testing.T) {
 }
 
 func TestGetPositions(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewAccountService(client)
 
 	tests := []struct {
@@ -58,7 +56,7 @@ func TestGetPositions(t *testing.T) {
 }
 
 func TestGetAccountInfo(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewAccountService(client)
 
 	_, err := service.GetAccountInfo()
@@ -68,7 +66,7 @@ func TestGetAccountInfo(t *testing.T) {
 }
 
 func TestGetTradingFees(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewAccountService(client)
 
 	_, err := service.GetTradingFees("BTC-USDT")
@@ -78,7 +76,7 @@ func TestGetTradingFees(t *testing.T) {
 }
 
 func TestGetMarginMode(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewAccountService(client)
 
 	_, err := service.GetMarginMode("BTC-USDT")
@@ -88,7 +86,7 @@ func TestGetMarginMode(t *testing.T) {
 }
 
 func TestSetMarginMode(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewAccountService(client)
 
 	_, err := service.SetMarginMode("BTC-USDT", "ISOLATED")
@@ -98,7 +96,7 @@ func TestSetMarginMode(t *testing.T) {
 }
 
 func TestAccountServiceGetLeverage(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewAccountService(client)
 
 	tests := []struct {
@@ -129,7 +127,7 @@ func TestAccountServiceGetLeverage(t *testing.T) {
 }
 
 func TestAccountServiceSetLeverage(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewAccountService(client)
 
 	tests := []struct {
@@ -166,7 +164,7 @@ func TestAccountServiceSetLeverage(t *testing.T) {
 }
 
 func TestGetPositionMargin(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewAccountService(client)
 
 	_, err := service.GetPositionMargin("BTC-USDT")
@@ -176,7 +174,7 @@ func TestGetPositionMargin(t *testing.T) {
 }
 
 func TestSetPositionMargin(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewAccountService(client)
 
 	_, err := service.SetPositionMargin("BTC-USDT", "LONG", 100.0, 1)
@@ -186,7 +184,7 @@ func TestSetPositionMargin(t *testing.T) {
 }
 
 func TestGetBalanceHistory(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewAccountService(client)
 
 	_, err := service.GetBalanceHistory("USDT", 100)
@@ -196,7 +194,7 @@ func TestGetBalanceHistory(t *testing.T) {
 }
 
 func TestGetAccountPermissions(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewAccountService(client)
 
 	_, err := service.GetAccountPermissions()
@@ -206,7 +204,7 @@ func TestGetAccountPermissions(t *testing.T) {
 }
 
 func TestGetAPIKey(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewAccountService(client)
 
 	_, err := service.GetAPIKey()
@@ -216,7 +214,7 @@ func TestGetAPIKey(t *testing.T) {
 }
 
 func TestGetUserCommissionRates(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewAccountService(client)
 
 	_, err := service.GetUserCommissionRates("BTC-USDT")
@@ -226,7 +224,7 @@ func TestGetUserCommissionRates(t *testing.T) {
 }
 
 func TestGetAPIRateLimits(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewAccountService(client)
 
 	_, err := service.GetAPIRateLimits()
@@ -236,7 +234,7 @@ func TestGetAPIRateLimits(t *testing.T) {
 }
 
 func TestGetDepositHistory(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewAccountService(client)
 
 	_, err := service.GetDepositHistory("USDT", 100)
@@ -246,7 +244,7 @@ func TestGetDepositHistory(t *testing.T) {
 }
 
 func TestGetWithdrawHistory(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewAccountService(client)
 
 	_, err := service.GetWithdrawHistory("USDT", 100)
@@ -256,7 +254,7 @@ func TestGetWithdrawHistory(t *testing.T) {
 }
 
 func TestGetAssetDetails(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewAccountService(client)
 
 	_, err := service.GetAssetDetails("USDT")
@@ -266,7 +264,7 @@ func TestGetAssetDetails(t *testing.T) {
 }
 
 func TestGetAllAssets(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewAccountService(client)
 
 	_, err := service.GetAllAssets()
@@ -276,7 +274,7 @@ func TestGetAllAssets(t *testing.T) {
 }
 
 func TestGetFundingWallet(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewAccountService(client)
 
 	_, err := service.GetFundingWallet("USDT")
@@ -286,7 +284,7 @@ func TestGetFundingWallet(t *testing.T) {
 }
 
 func TestDustTransfer(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewAccountService(client)
 
 	assets := []string{"BTC", "ETH", "BNB"}

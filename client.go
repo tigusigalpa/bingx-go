@@ -24,6 +24,10 @@ type Client struct {
 	copyTrading  *services.CopyTradingService
 	coinMClient  *CoinMClient
 	tradfiClient *TradFiClient
+	activity     *services.ActivityService
+	agent        *services.AgentService
+	signal       *services.SignalService
+	webSocketURL string
 	lazyMu       sync.Mutex
 }
 
@@ -33,6 +37,7 @@ func NewClient(apiKey, apiSecret string, options ...ClientOption) *Client {
 		BaseURI:           "https://open-api.bingx.com",
 		SignatureEncoding: "hex",
 		MaxResponseBytes:  http.DefaultMaxResponseBytes,
+		WebSocketURL:      websocket.MarketDataStreamURL,
 	}
 
 	for _, opt := range options {
@@ -50,7 +55,8 @@ func NewClient(apiKey, apiSecret string, options ...ClientOption) *Client {
 	)
 
 	client := &Client{
-		httpClient: httpClient,
+		httpClient:   httpClient,
+		webSocketURL: config.WebSocketURL,
 	}
 
 	client.market = services.NewMarketService(httpClient)
@@ -63,6 +69,9 @@ func NewClient(apiKey, apiSecret string, options ...ClientOption) *Client {
 	client.spotTrade = services.NewSpotTradeService(httpClient)
 	client.subAccount = services.NewSubAccountService(httpClient)
 	client.copyTrading = services.NewCopyTradingService(httpClient)
+	client.activity = services.NewActivityService(httpClient)
+	client.agent = services.NewAgentService(httpClient)
+	client.signal = services.NewSignalService(httpClient)
 
 	return client
 }
@@ -82,6 +91,7 @@ type ClientConfig struct {
 	SignatureEncoding string
 	HTTPClient        *stdhttp.Client
 	MaxResponseBytes  int64
+	WebSocketURL      string
 }
 
 // WithHTTPClient injects an HTTP client with its transport and timeout policy.
@@ -125,6 +135,7 @@ func WithSignatureEncoding(encoding string) ClientOption {
 func WithDemoEnvironment() ClientOption {
 	return func(c *ClientConfig) {
 		c.BaseURI = "https://open-api-vst.bingx.com"
+		c.WebSocketURL = websocket.DemoStreamURL
 	}
 }
 
@@ -230,10 +241,25 @@ func (c *Client) CreateOrder(params map[string]interface{}) (map[string]interfac
 
 // NewMarketDataStream creates a new client or service instance.
 func (c *Client) NewMarketDataStream() *websocket.MarketDataStream {
-	return websocket.NewMarketDataStream()
+	return websocket.NewMarketDataStreamWithURL(c.webSocketURL)
 }
 
 // NewAccountDataStream creates a new client or service instance.
 func (c *Client) NewAccountDataStream(listenKey string) *websocket.AccountDataStream {
-	return websocket.NewAccountDataStream(listenKey)
+	return websocket.NewAccountDataStreamWithURL(c.webSocketURL, listenKey)
 }
+
+// WithWebSocketURL sets the market/account base URL, independently of HTTP URI.
+// Configure before construction; listenKey is added by the account factory.
+func WithWebSocketURL(endpoint string) ClientOption {
+	return func(c *ClientConfig) { c.WebSocketURL = endpoint }
+}
+
+// Activity returns the shared campaign query service.
+func (c *Client) Activity() *services.ActivityService { return c.activity }
+
+// Agent returns signed main-account agent reports.
+func (c *Client) Agent() *services.AgentService { return c.agent }
+
+// Signal returns the social signal service; writes are not automatically retried.
+func (c *Client) Signal() *services.SignalService { return c.signal }

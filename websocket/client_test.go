@@ -66,7 +66,7 @@ func TestListenRespondsToGzipPingWithTextPong(t *testing.T) {
 		t.Fatal("did not receive Pong")
 	}
 	_ = client.Disconnect()
-	<-listenDone
+	waitForListenerShutdown(t, listenDone)
 }
 
 func TestListenDeliversDecompressedRawPayloadBeforeDecode(t *testing.T) {
@@ -113,7 +113,19 @@ func TestListenDeliversDecompressedRawPayloadBeforeDecode(t *testing.T) {
 	if err := client.Disconnect(); err != nil {
 		t.Fatalf("disconnect: %v", err)
 	}
-	<-listenDone
+	waitForListenerShutdown(t, listenDone)
+}
+
+func waitForListenerShutdown(t *testing.T, done <-chan error) {
+	t.Helper()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Logf("Listener stopped after disconnect: %v", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("Listener did not stop after disconnect")
+	}
 }
 
 func TestListenReturnsMalformedGzipError(t *testing.T) {

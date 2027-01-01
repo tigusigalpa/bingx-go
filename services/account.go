@@ -113,7 +113,8 @@ func (s *AccountService) GetBalanceHistory(coin string, limit int) (map[string]i
 	})
 }
 
-// GetAccountPermissions performs the GetAccountPermissions operation.
+// GetAccountPermissions retains its legacy route.
+// Deprecated: use GetAPIKeyPermissions for the documented bare-root contract.
 func (s *AccountService) GetAccountPermissions() (map[string]interface{}, error) {
 	return s.client.Request("GET", "/openApi/swap/v2/user/apiPermissions", nil)
 }

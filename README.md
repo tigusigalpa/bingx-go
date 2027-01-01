@@ -21,6 +21,8 @@ TradFi (stocks, forex, commodities, indices), spot trading, copy trading, sub-ac
 
 > 📖 **[Full documentation available on Wiki](https://github.com/tigusigalpa/bingx-go/wiki)**
 
+> Q4 2026 API compatibility work is **Unreleased**. See the [dated audit and migration notes](docs/API_AUDIT_2026_Q4.md): signed chart APIs, public schedules/activities, currency filters, fill-history pagination, canonical client IDs and VST WebSocket routing. Existing legacy signatures remain available; they are not silently redirected to unrelated endpoints.
+
 ### 🚀 Quick Links
 
 - **[Changelog](CHANGELOG.md)** - Version history and release notes
@@ -1346,14 +1348,16 @@ if err != nil {
     // Handle specific error types
     switch e := err.(type) {
     case *errors.RateLimitException:
-        // Implement exponential backoff
-        time.Sleep(time.Second * 5)
+        // Do not automatically replay this order.
+        // 109429: stop the failing loop and fix its cause.
+        // 100410: respect the per-endpoint cooldown / Retry-After (seconds).
+        log.Printf("Order rejected by rate policy: code=%d", e.Code)
     case *errors.InsufficientBalanceException:
         // Log and alert
-        log.Error("Insufficient balance")
+        log.Print("Insufficient balance")
     default:
         // Generic error handling
-        log.Error(err)
+        log.Print(err)
     }
     return
 }
@@ -1671,7 +1675,7 @@ func makeRequest() {
 - Order builder with fluent interface
 - Rate limiter middleware
 - Request/response logging
-- Retry with exponential backoff
+- Bounded, caller-owned read retry policies; no automatic order replay
 
 ### Future (v2.0.0)
 

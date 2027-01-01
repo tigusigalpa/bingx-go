@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"reflect"
+	"strings"
 	"testing"
 
 	bxhttp "github.com/tigusigalpa/bingx-go/v2/http"
@@ -27,7 +28,15 @@ func newTestClient(t *testing.T, method, path string, want map[string]string) (*
 				t.Errorf("%s = %q, want %q", key, got, value)
 			}
 		}
-		if r.Form.Get("timestamp") == "" || r.Form.Get("signature") == "" {
+		publicMarket := r.Method == "GET" && strings.HasPrefix(path, "/openApi/cswap/v1/market/") && path != "/openApi/cswap/v1/market/fundingRate" && path != "/openApi/cswap/v1/market/trades"
+		if publicMarket {
+			if r.Form.Get("signature") != "" || r.Header.Get("X-BX-APIKEY") != "" {
+				t.Error("public market request exposed credentials")
+			}
+			if path == "/openApi/cswap/v1/market/contracts" && r.Form.Get("timestamp") == "" {
+				t.Error("contracts needs an unsigned timestamp")
+			}
+		} else if r.Form.Get("timestamp") == "" || r.Form.Get("signature") == "" {
 			t.Error("signed request is missing timestamp or signature")
 		}
 		w.Header().Set("Content-Type", "application/json")

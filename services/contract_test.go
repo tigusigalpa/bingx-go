@@ -2,12 +2,10 @@ package services
 
 import (
 	"testing"
-
-	"github.com/tigusigalpa/bingx-go/v2/http"
 )
 
 func TestNewContractService(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewContractService(client)
 
 	if service == nil {
@@ -20,7 +18,7 @@ func TestNewContractService(t *testing.T) {
 }
 
 func TestGetAllPositions(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewContractService(client)
 
 	tests := []struct {
@@ -56,7 +54,7 @@ func TestGetAllPositions(t *testing.T) {
 }
 
 func TestGetAllOrders(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewContractService(client)
 
 	tests := []struct {
@@ -93,7 +91,7 @@ func TestGetAllOrders(t *testing.T) {
 }
 
 func TestContractGetBalance(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewContractService(client)
 
 	tests := []struct {

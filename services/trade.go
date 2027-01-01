@@ -166,8 +166,8 @@ func (s *TradeService) GetMarginType(symbol string, timestamp, recvWindow *int64
 
 // ChangeMarginType performs the ChangeMarginType operation.
 func (s *TradeService) ChangeMarginType(symbol, marginType string, timestamp, recvWindow *int64) (map[string]interface{}, error) {
-	if marginType != "ISOLATED" && marginType != "CROSSED" {
-		return nil, errors.New("margin type must be ISOLATED or CROSSED")
+	if marginType != "ISOLATED" && marginType != "CROSSED" && marginType != "SEPARATE_ISOLATED" {
+		return nil, errors.New("margin type must be ISOLATED, CROSSED or SEPARATE_ISOLATED")
 	}
 
 	params := map[string]interface{}{

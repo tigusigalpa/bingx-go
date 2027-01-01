@@ -232,8 +232,8 @@ func TestCancelOrder_ByClientOrderID(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if !strings.Contains(gotBody, "clientOrderID=my-id") {
-		t.Errorf("expected clientOrderID=my-id in body, got %q", gotBody)
+	if !strings.Contains(gotBody, "clientOrderId=my-id") {
+		t.Errorf("expected clientOrderId=my-id in body, got %q", gotBody)
 	}
 }
 

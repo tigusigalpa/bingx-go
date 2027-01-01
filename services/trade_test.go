@@ -2,12 +2,10 @@ package services
 
 import (
 	"testing"
-
-	"github.com/tigusigalpa/bingx-go/v2/http"
 )
 
 func TestNewTradeService(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewTradeService(client)
 
 	if service == nil {
@@ -20,7 +18,7 @@ func TestNewTradeService(t *testing.T) {
 }
 
 func TestCalculateFuturesCommission(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewTradeService(client)
 
 	tests := []struct {
@@ -85,7 +83,7 @@ func TestCalculateFuturesCommission(t *testing.T) {
 }
 
 func TestGetCommissionAmount(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewTradeService(client)
 
 	tests := []struct {
@@ -119,7 +117,7 @@ func TestGetCommissionAmount(t *testing.T) {
 }
 
 func TestModifyOrder(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewTradeService(client)
 
 	tests := []struct {
@@ -176,7 +174,7 @@ func TestModifyOrder(t *testing.T) {
 }
 
 func TestChangeMarginType(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewTradeService(client)
 
 	tests := []struct {
@@ -191,7 +189,7 @@ func TestChangeMarginType(t *testing.T) {
 			symbol:      "BTC-USDT",
 			marginType:  "INVALID",
 			expectError: true,
-			errorMsg:    "margin type must be ISOLATED or CROSSED",
+			errorMsg:    "margin type must be ISOLATED, CROSSED or SEPARATE_ISOLATED",
 		},
 		{
 			name:        "Valid ISOLATED",
@@ -227,7 +225,7 @@ func TestChangeMarginType(t *testing.T) {
 }
 
 func TestSetLeverage(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewTradeService(client)
 
 	tests := []struct {
@@ -289,7 +287,7 @@ func TestSetLeverage(t *testing.T) {
 }
 
 func TestCancelBatchOrders(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewTradeService(client)
 
 	tests := []struct {
@@ -329,7 +327,7 @@ func TestCancelBatchOrders(t *testing.T) {
 }
 
 func TestGetOpenOrders(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewTradeService(client)
 
 	tests := []struct {
@@ -360,7 +358,7 @@ func TestGetOpenOrders(t *testing.T) {
 }
 
 func TestGetOrderHistory(t *testing.T) {
-	client := http.NewBaseHTTPClient("key", "secret", "https://api.test.com", "", "base64")
+	client := newOfflineServiceClient()
 	service := NewTradeService(client)
 
 	tests := []struct {

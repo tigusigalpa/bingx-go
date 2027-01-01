@@ -4,6 +4,8 @@
 > Module: `github.com/tigusigalpa/bingx-go/v2`
 > Requires: Go 1.21+, dependency: `gorilla/websocket`
 
+> Q4 2026 contracts were reviewed on 2027-01-01. Read [API audit and migration boundaries](docs/API_AUDIT_2026_Q4.md) before selecting historical sources, charts, pagination, margin modes or retry policies. The work is Unreleased; documentation/synthetic fixtures are not live captures.
+
 ---
 
 ## Installation
@@ -39,6 +41,8 @@ client := bingx.NewDemoClient(apiKey, apiSecret)
 - `WithSignatureEncoding(enc string)` — `"hex"` (BingX-compatible default) or `"base64"` (backward compatibility)
 - `WithSourceKey(key string)` — label requests for debugging
 - `WithDemoEnvironment()` — sets base URI to `https://open-api-vst.bingx.com`
+- `WithHTTPClient(client)` / `WithMaxResponseBytes(limit)` — per-client transport and positive bounded body limit (16 MiB default)
+- `WithWebSocketURL(baseURL)` — override stream URL independently; demo defaults to `wss://vst-open-api-ws.bingx.com/swap-market`
 
 **Service accessors on `*Client`:**
 ```go
@@ -51,6 +55,9 @@ client.SubAccount()  // *services.SubAccountService
 client.CopyTrading() // *services.CopyTradingService
 client.Contract()    // *services.ContractService
 client.ListenKey()   // *services.ListenKeyService
+client.Activity()    // *services.ActivityService (signed/private or public cards)
+client.Agent()       // *services.AgentService (signed main-account reports)
+client.Signal()      // *services.SignalService (writes; no SDK retry)
 client.CoinM()       // *CoinMClient  (Coin-M futures)
 client.TradFi()      // *TradFiClient (Traditional Finance - stocks, forex, commodities)
 ```
@@ -636,7 +643,7 @@ if err != nil {
     case *bingxerr.InsufficientBalanceException:
         // not enough funds
     case *bingxerr.RateLimitException:
-        // slow down, add backoff
+        // Inspect e.Code; do not replay this order automatically.
     case *bingxerr.AuthenticationException:
         // bad keys, wrong IP whitelist, clock skew
     case *bingxerr.APIException:
@@ -666,44 +673,21 @@ apiKey    := os.Getenv("BINGX_API_KEY")
 apiSecret := os.Getenv("BINGX_API_SECRET")
 ```
 
-### Rate Limiting
-```go
-import "golang.org/x/time/rate"
-limiter := rate.NewLimiter(10, 1) // 10 req/sec
-limiter.Wait(context.Background())
-```
+### Rate limits and retry ownership
 
-### Retry with backoff
-```go
-for attempt := 1; attempt <= 3; attempt++ {
-    result, err := client.Market().GetLatestPrice(symbol)
-    if err == nil { return result, nil }
-    time.Sleep(time.Duration(attempt) * time.Second)
-}
-```
+Use the endpoint's UID/IP rate budget, not a global 10 requests/second rule. Trading Rules is 5 requests/10 seconds/IP. `100410` is a fixed 300-second per-endpoint block; `Retry-After` is seconds and `X-RateLimit-Requests-Expire` is epoch milliseconds. `109429` requires stopping and repairing the continuous-error loop, not blind backoff. The SDK performs one request; it never automatically repeats orders/cancellations. Only explicitly retryable reads may use a finite retry budget, one overall context deadline and cancellable backoff. Do not retry validation errors, paused/offline symbols, canceled requests or unchanged oversized bodies.
 
 ### Test orders before real orders
 ```go
 _, err := client.Trade().CreateTestOrder(params)
 if err != nil { /* order would fail */ return }
-client.Trade().CreateOrder(params)
+// Test-order success is not a guarantee of real-order acceptance. Submit a real
+// order only after explicit application authorization and current rule checks.
 ```
 
-### Close all positions (panic button)
-```go
-positions, _ := client.Account().GetPositions(nil)
-for _, pos := range positions {
-    p := pos.(map[string]interface{})
-    amt := p["positionAmt"].(float64)
-    if amt == 0 { continue }
-    side := "SELL"
-    if amt < 0 { side = "BUY"; amt = -amt }
-    client.Trade().CreateOrder(map[string]interface{}{
-        "symbol": p["symbol"], "side": side,
-        "type": "MARKET", "positionSide": p["positionSide"], "quantity": amt,
-    })
-}
-```
+### Position-close safety
+
+Do not treat the positions response envelope as a slice or cast decimal quantities to float64. Closing requires the application's explicit decision, current position/margin mode, exact quantity and the supported reduceOnly/closePosition/positionId contract. SEPARATE_ISOLATED requires positionId when closing; Separate Cross is unsupported. Do not generate a generic panic loop that could open the opposite position or replay uncertain writes.
 
 ---
 
@@ -730,6 +714,8 @@ for _, pos := range positions {
 |----------|:---:|
 | Market data (prices, klines, depth, OI) | No |
 | Symbols list | No |
+| Chart/liquidation/OI history statistics | Yes (read-only key) |
+| Public activities / trading schedule | No |
 | TradFi market data | No |
 | Account balance & positions | Yes |
 | Place / cancel / modify orders | Yes |

@@ -155,12 +155,12 @@ func safeRoute(path string) string {
 
 func (c *BaseHTTPClient) safeSelectors(params map[string]interface{}) map[string]string {
 	result := make(map[string]string)
-	for _, key := range []string{"symbol", "interval", "period", "limit", "fromId", "startTime", "endTime"} {
+	for _, key := range []string{"symbol", "interval", "period", "limit", "fromId", "startTime", "endTime", "currency", "timeZone", "pageIndex", "pageSize"} {
 		value, ok := c.paramValueToString(params[key])
 		if !ok || len(value) > 64 || value == c.apiKey || value == c.apiSecret {
 			continue
 		}
-		if key == "symbol" || key == "interval" || key == "period" {
+		if key == "symbol" || key == "interval" || key == "period" || key == "currency" {
 			if value == "" || strings.IndexFunc(value, func(r rune) bool {
 				return (r < 'A' || r > 'Z') && (r < 'a' || r > 'z') && (r < '0' || r > '9') && r != '-' && r != '_'
 			}) >= 0 {
@@ -176,7 +176,7 @@ func (c *BaseHTTPClient) safeSelectors(params map[string]interface{}) map[string
 
 func safeHeaders(headers stdhttp.Header) stdhttp.Header {
 	result := make(stdhttp.Header)
-	for _, key := range []string{"Date", "Retry-After", "Content-Type", "Content-Length", "Content-Encoding"} {
+	for _, key := range []string{"Date", "Retry-After", "Content-Type", "Content-Length", "Content-Encoding", "X-RateLimit-Requests-Remain", "X-RateLimit-Requests-Expire"} {
 		value := headers.Get(key)
 		if value == "" || len(value) > 256 {
 			continue
@@ -192,7 +192,7 @@ func safeHeaders(headers stdhttp.Header) stdhttp.Header {
 					continue
 				}
 			}
-		case "Content-Length":
+		case "Content-Length", "X-RateLimit-Requests-Remain", "X-RateLimit-Requests-Expire":
 			if _, err := strconv.ParseUint(value, 10, 64); err != nil {
 				continue
 			}

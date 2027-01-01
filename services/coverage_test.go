@@ -65,7 +65,7 @@ func populatedValue(valueType reflect.Type) reflect.Value {
 		return reflect.New(valueType).Elem()
 	case reflect.Bool:
 		return reflect.ValueOf(true)
-	case reflect.Ptr:
+	case reflect.Pointer:
 		return reflect.New(valueType.Elem())
 	case reflect.Map:
 		return reflect.MakeMap(valueType)

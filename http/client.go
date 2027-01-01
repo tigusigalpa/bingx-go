@@ -131,8 +131,8 @@ func (c *BaseHTTPClient) buildCanonicalString(params map[string]interface{}) str
 
 // buildSignedString builds the wire representation used in the final URL query
 // or POST body. The canonical part is sorted in the same way as the signing
-// string. Values containing '[' or '{' are URL-escaped only when forURL is true
-// (GET/DELETE query strings). The signature is always appended last and is
+// string. Query values are URL-escaped on the wire (GET/DELETE), while the
+// canonical signature input remains raw. The signature is appended last and is
 // URL-escaped so legacy base64 signatures remain valid on the wire.
 func (c *BaseHTTPClient) buildSignedString(params map[string]interface{}, signature string, forURL bool) string {
 	keys := c.sortedKeys(params)
@@ -143,7 +143,7 @@ func (c *BaseHTTPClient) buildSignedString(params map[string]interface{}, signat
 		if !ok {
 			continue
 		}
-		if forURL && (strings.Contains(v, "[") || strings.Contains(v, "{")) {
+		if forURL {
 			v = url.QueryEscape(v)
 		}
 		parts = append(parts, k+"="+v)
@@ -209,10 +209,14 @@ func (c *BaseHTTPClient) handleAPIError(response map[string]interface{}) error {
 	switch codeStr {
 	case "0":
 		return nil
-	case "100001", "100002", "100003", "100004", "100412":
-		return errors.NewAuthenticationException(message, response)
-	case "100005", "100429":
-		return errors.NewRateLimitException(message, response)
+	case "100001", "100002", "100003", "100004", "100412", "100413", "100419", "100421":
+		exception := errors.NewAuthenticationException(message, response)
+		exception.Code, _ = strconv.Atoi(codeStr)
+		return exception
+	case "100005", "100429", "100410", "109429":
+		exception := errors.NewRateLimitException(message, response)
+		exception.Code, _ = strconv.Atoi(codeStr)
+		return exception
 	case "200001", "200002":
 		return errors.NewInsufficientBalanceException(message, response)
 	default:
@@ -281,8 +285,13 @@ func (c *BaseHTTPClient) requestBody(ctx context.Context, method, path string, p
 		requestParams[key] = value
 	}
 
-	if _, exists := requestParams["timestamp"]; !exists {
+	requireTimestamp, public := publicGETRoutes[path]
+	public = public && method == http.MethodGet
+	if _, exists := requestParams["timestamp"]; !exists && (!public || requireTimestamp) {
 		requestParams["timestamp"] = c.timestamp()
+	}
+	if public {
+		delete(requestParams, "signature")
 	}
 
 	// The canonical string is the raw, sorted, URL-unencoded "key=value&..."
@@ -295,12 +304,26 @@ func (c *BaseHTTPClient) requestBody(ctx context.Context, method, path string, p
 
 	fullURL := c.baseURI + path
 
-	if method == "GET" || method == "DELETE" {
+	// The new Signal contract locates its POST parameters in the query. Keep
+	// legacy write routes form-encoded rather than rewriting them globally.
+	queryRequest := method == "GET" || method == "DELETE" || (method == "POST" && path == "/openApi/social/v1/swap/signal")
+	if queryRequest {
 		// Signature is appended last, after the canonical query. Values that
-		// contain '[' or '{' are URL-escaped in the actual query string, while
+		// contain reserved characters are escaped in the actual query, while
 		// the canonical signing string remains raw.
 		query := c.buildSignedString(requestParams, signature, true)
-		fullURL = fullURL + "?" + query
+		if public {
+			values := make(url.Values)
+			for key, value := range requestParams {
+				if text, ok := c.paramValueToString(value); ok {
+					values.Set(key, text)
+				}
+			}
+			query = values.Encode()
+		}
+		if query != "" {
+			fullURL += "?" + query
+		}
 		req, err = http.NewRequestWithContext(ctx, method, fullURL, nil)
 	} else {
 		// POST/PUT bodies are form-urlencoded. The canonical string is sent as-is
@@ -314,6 +337,9 @@ func (c *BaseHTTPClient) requestBody(ctx context.Context, method, path string, p
 	}
 
 	for k, v := range c.headers() {
+		if public && (k == "X-BX-APIKEY" || k == "X-SOURCE-KEY") {
+			continue
+		}
 		req.Header.Set(k, v)
 	}
 
@@ -348,6 +374,9 @@ func (c *BaseHTTPClient) requestBody(ctx context.Context, method, path string, p
 
 	if err := c.handleAPIError(data); err != nil {
 		return receipt, err
+	}
+	if !validPermissionResponse(path, data) {
+		return receipt, errors.NewBingXException("Invalid bare permissions response", 0, nil)
 	}
 
 	if resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices {

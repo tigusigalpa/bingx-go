@@ -27,7 +27,15 @@ func newTestClient(t *testing.T, method, path string, want map[string]string) (*
 				t.Errorf("%s = %q, want %q", key, got, value)
 			}
 		}
-		if r.Form.Get("timestamp") == "" || r.Form.Get("signature") == "" {
+		public := r.Method == "GET" && (path == "/openApi/swap/v2/quote/contracts" || path == "/openApi/swap/v2/quote/ticker" || path == "/openApi/swap/v3/quote/klines" || path == "/openApi/swap/v1/tradingRules")
+		if public {
+			if r.Form.Get("signature") != "" || r.Header.Get("X-BX-APIKEY") != "" {
+				t.Error("public market exposed credentials")
+			}
+			if path == "/openApi/swap/v1/tradingRules" && r.Form.Get("timestamp") == "" {
+				t.Error("trading rules needs unsigned timestamp")
+			}
+		} else if r.Form.Get("timestamp") == "" || r.Form.Get("signature") == "" {
 			t.Error("signed request is missing timestamp or signature")
 		}
 		w.Header().Set("Content-Type", "application/json")

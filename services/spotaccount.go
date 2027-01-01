@@ -16,7 +16,8 @@ const (
 
 // Account type constants for SpotAccountService.GetAccountOverview.
 const (
-	AccountTypeSpotFund    = "sopt"
+	AccountTypeSpotFund    = "sopt" // Legacy spelling; normalized on the wire.
+	AccountTypeSpot        = "spot"
 	AccountTypeStdFutures  = "stdFutures"
 	AccountTypeCoinMPerp   = "coinMPerp"
 	AccountTypeUSDTMPerp   = "USDTMPerp"
@@ -50,6 +51,9 @@ func (s *SpotAccountService) GetAccountOverview(accountType *string) (map[string
 	params := map[string]interface{}{}
 	if accountType != nil {
 		params["accountType"] = *accountType
+		if *accountType == AccountTypeSpotFund {
+			params["accountType"] = AccountTypeSpot
+		}
 	}
 
 	return s.client.Request("GET", "/openApi/account/v1/allAccountBalance", params)

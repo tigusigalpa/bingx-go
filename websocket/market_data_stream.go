@@ -8,6 +8,9 @@ import (
 // MarketDataStreamURL is the WebSocket endpoint for market data streams (v3 compatible)
 const MarketDataStreamURL = "wss://open-api-swap.bingx.com/swap-market"
 
+// DemoStreamURL is the dedicated VST market and private-stream endpoint.
+const DemoStreamURL = "wss://vst-open-api-ws.bingx.com/swap-market"
+
 // MarketDataStream represents a BingX API component or value.
 type MarketDataStream struct {
 	*Client
@@ -15,8 +18,13 @@ type MarketDataStream struct {
 
 // NewMarketDataStream creates a new client or service instance.
 func NewMarketDataStream() *MarketDataStream {
+	return NewMarketDataStreamWithURL(MarketDataStreamURL)
+}
+
+// NewMarketDataStreamWithURL creates a stream without opening a connection.
+func NewMarketDataStreamWithURL(endpoint string) *MarketDataStream {
 	return &MarketDataStream{
-		Client: NewClient(MarketDataStreamURL),
+		Client: NewClient(endpoint),
 	}
 }
 
