@@ -293,6 +293,33 @@ func (c *BaseHTTPClient) requestBody(ctx context.Context, method, path string, p
 	if public {
 		delete(requestParams, "signature")
 	}
+	jsonRequest := method == "POST" && path == "/openApi/subAccount/v1/create"
+	if jsonRequest {
+		// Snapshot JSON once before signing. Unsupported values must fail before
+		// a write, not silently disappear; UseNumber preserves integer precision.
+		delete(requestParams, "signature")
+		encoded, err := json.Marshal(requestParams)
+		if err != nil {
+			return nil, &RequestError{operation: "failed to serialize JSON request", cause: err}
+		}
+		decoder := json.NewDecoder(bytes.NewReader(encoded))
+		decoder.UseNumber()
+		if err := decoder.Decode(&requestParams); err != nil {
+			return nil, &RequestError{operation: "failed to serialize JSON request", cause: err}
+		}
+		for key, value := range requestParams {
+			if value == nil {
+				delete(requestParams, key)
+			}
+		}
+		// Normalize numeric timestamp text before signing, so canonical input
+		// agrees with the integer token actually serialized into JSON.
+		if stamp, ok := requestParams["timestamp"].(string); ok {
+			if number, err := strconv.ParseInt(stamp, 10, 64); err == nil {
+				requestParams["timestamp"] = number
+			}
+		}
+	}
 
 	// The canonical string is the raw, sorted, URL-unencoded "key=value&..."
 	// payload that is signed. It must never include the signature parameter.
@@ -307,7 +334,22 @@ func (c *BaseHTTPClient) requestBody(ctx context.Context, method, path string, p
 	// The new Signal contract locates its POST parameters in the query. Keep
 	// legacy write routes form-encoded rather than rewriting them globally.
 	queryRequest := method == "GET" || method == "DELETE" || (method == "POST" && path == "/openApi/social/v1/swap/signal")
-	if queryRequest {
+	if jsonRequest {
+		// This endpoint requires JSON, with timestamp/signature inside the body.
+		// Sign the same raw sorted key=value canonical string, NOT JSON bytes.
+		payload := make(map[string]interface{}, len(requestParams)+1)
+		for key, value := range requestParams {
+			if key != "signature" {
+				payload[key] = value
+			}
+		}
+		payload["signature"] = signature
+		body, marshalErr := json.Marshal(payload)
+		if marshalErr != nil {
+			return nil, &RequestError{operation: "failed to serialize JSON request", cause: marshalErr}
+		}
+		req, err = http.NewRequestWithContext(ctx, method, fullURL, bytes.NewReader(body))
+	} else if queryRequest {
 		// Signature is appended last, after the canonical query. Values that
 		// contain reserved characters are escaped in the actual query, while
 		// the canonical signing string remains raw.
@@ -341,6 +383,9 @@ func (c *BaseHTTPClient) requestBody(ctx context.Context, method, path string, p
 			continue
 		}
 		req.Header.Set(k, v)
+	}
+	if jsonRequest {
+		req.Header.Set("Content-Type", "application/json")
 	}
 
 	resp, err := c.httpClient.Do(req)

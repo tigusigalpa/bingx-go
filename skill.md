@@ -6,6 +6,8 @@
 
 > Q4 2026 contracts were reviewed on 2027-01-01. Read [API audit and migration boundaries](docs/API_AUDIT_2026_Q4.md) before selecting historical sources, charts, pagination, margin modes or retry policies. The work ships in v2.7.0; documentation/synthetic fixtures are not live captures.
 
+> For maintenance tiers, fills/positions, lifecycle timestamps, order reconciliation, Spot streams and sub-account JSON signing, read the [Context7 topic guides and compiled examples](docs/CONTEXT7_DOCS.md). Example DTOs are not SDK-exported models. CreateSubAccount's JSON transport fix starts with v2.7.1; voucher API contracts remain unverified.
+
 ---
 
 ## Installation

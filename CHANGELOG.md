@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [2.7.1] - 2027-01-01
+
+### Fixed
+
+- Corrected CreateSubAccount to use its required JSON-body contract, signing canonical parameters rather than JSON bytes. Preserved numeric precision and caller inputs; JSON serialization failures stop before any write, without retries.
+
+### Documentation
+
+- Added eight Context7 topic guides and a task/evidence index, including maintenance tiers, fill/order/position history, contract lifecycle, Spot stream boundaries and sub-account signing. Kept voucher APIs explicitly unverified rather than inventing a contract.
+- Added compiled, synthetic-tested Go examples with example-local DTOs; clarified Spot-only two-hour client-ID lookup limits and retained existing SDK signatures. Updated local context/continuity references.
+
 ## [2.7.0] - 2027-01-01
 
 ### Added

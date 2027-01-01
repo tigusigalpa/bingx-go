@@ -26,6 +26,7 @@ TradFi (stocks, forex, commodities, indices), spot trading, copy trading, sub-ac
 ### 🚀 Quick Links
 
 - **[Changelog](CHANGELOG.md)** - Version history and release notes
+- **[Context7 documentation tasks](docs/CONTEXT7_DOCS.md)** - Verified endpoint guides, compiled examples and explicit unsupported assumptions
 - **[Examples](examples)** - Working code examples
 
 ## Table of Contents

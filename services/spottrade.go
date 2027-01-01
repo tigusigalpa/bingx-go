@@ -258,6 +258,7 @@ func (s *SpotTradeService) GetOpenOrders(symbol *string) (map[string]interface{}
 
 // GetOrderHistory returns historical spot orders. limit is sent as the
 // API's pageSize parameter (max 100) if greater than zero.
+// See docs/SPOT_HISTORY_STREAMS.md for pagination and stream boundaries.
 //
 // GET /openApi/spot/v1/trade/historyOrders
 func (s *SpotTradeService) GetOrderHistory(symbol *string, limit int, startTime, endTime *int64) (map[string]interface{}, error) {
@@ -278,9 +279,10 @@ func (s *SpotTradeService) GetOrderHistory(symbol *string, limit int, startTime,
 	return s.client.Request("GET", "/openApi/spot/v1/trade/historyOrders", params)
 }
 
-// GetTrades returns filled trade details for a symbol. The BingX Spot API
-// requires symbol for this endpoint (unlike GetOpenOrders/GetOrderHistory),
-// so symbol must be non-nil and non-empty.
+// GetTrades returns filled trade details for a symbol. This SDK helper requires
+// symbol to be non-nil and non-empty; use RequestRaw for additional selectors
+// supported by the endpoint-specific provider contract.
+// See docs/SPOT_HISTORY_STREAMS.md for retention, exact IDs and account streams.
 //
 // GET /openApi/spot/v1/trade/myTrades
 func (s *SpotTradeService) GetTrades(symbol *string, limit int, startTime, endTime *int64) (map[string]interface{}, error) {

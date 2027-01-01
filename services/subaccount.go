@@ -20,7 +20,10 @@ func NewSubAccountService(client *http.BaseHTTPClient) *SubAccountService {
 	return &SubAccountService{client: client}
 }
 
-// CreateSubAccount performs the CreateSubAccount operation.
+// CreateSubAccount sends POST /openApi/subAccount/v1/create as application/json.
+// The SDK adds timestamp/signature to the body and signs raw sorted key=value
+// parameters, not serialized JSON. Master-account permission is required.
+// See docs/SUBACCOUNT_SIGNING.md. A failed/uncertain write is not retried.
 func (s *SubAccountService) CreateSubAccount(subAccountString string) (map[string]interface{}, error) {
 	return s.client.Request("POST", "/openApi/subAccount/v1/create", map[string]interface{}{
 		"subAccountString": subAccountString,
