@@ -21,7 +21,7 @@ TradFi (stocks, forex, commodities, indices), spot trading, copy trading, sub-ac
 
 > 📖 **[Full documentation available on Wiki](https://github.com/tigusigalpa/bingx-go/wiki)**
 
-> Q4 2026 API compatibility work is **Unreleased**. See the [dated audit and migration notes](docs/API_AUDIT_2026_Q4.md): signed chart APIs, public schedules/activities, currency filters, fill-history pagination, canonical client IDs and VST WebSocket routing. Existing legacy signatures remain available; they are not silently redirected to unrelated endpoints.
+> Q4 2026 API compatibility work ships in **v2.7.0**. See the [dated audit and migration notes](docs/API_AUDIT_2026_Q4.md): signed chart APIs, public schedules/activities, currency filters, fill-history pagination, canonical client IDs and VST WebSocket routing. Existing legacy signatures remain available; they are not silently redirected to unrelated endpoints.
 
 ### 🚀 Quick Links
 

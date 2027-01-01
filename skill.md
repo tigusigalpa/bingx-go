@@ -4,7 +4,7 @@
 > Module: `github.com/tigusigalpa/bingx-go/v2`
 > Requires: Go 1.21+, dependency: `gorilla/websocket`
 
-> Q4 2026 contracts were reviewed on 2027-01-01. Read [API audit and migration boundaries](docs/API_AUDIT_2026_Q4.md) before selecting historical sources, charts, pagination, margin modes or retry policies. The work is Unreleased; documentation/synthetic fixtures are not live captures.
+> Q4 2026 contracts were reviewed on 2027-01-01. Read [API audit and migration boundaries](docs/API_AUDIT_2026_Q4.md) before selecting historical sources, charts, pagination, margin modes or retry policies. The work ships in v2.7.0; documentation/synthetic fixtures are not live captures.
 
 ---
 

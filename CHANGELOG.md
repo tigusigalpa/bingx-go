@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [2.7.0] - 2027-01-01
+
 ### Added
 
 - Q4 2026 chart/statistics APIs, public trading schedules, Activity/Agent/Signal services and root accessors; raw report/card access for exact numeric IDs.

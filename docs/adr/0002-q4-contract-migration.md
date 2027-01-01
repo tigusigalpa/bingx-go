@@ -1,7 +1,7 @@
 # ADR-0002: Additive Q4 2026 contract migration
 
 - Дата: 2027-01-01
-- Статус: принято, Unreleased
+- Статус: принято, v2.7.0
 
 ## Контекст
 
